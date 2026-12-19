@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 function SubmitCode({ onSubmit }) {
@@ -6,66 +5,102 @@ function SubmitCode({ onSubmit }) {
   const [language, setLanguage] = useState("");
   const [description, setDescription] = useState("");
   const [code, setCode] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
-    onSubmit({ title, language, description, code });
+    try {
+      await onSubmit({
+        title: title.trim(),
+        language,
+        description: description.trim(),
+        code: code.trim()
+      });
 
-    alert("Code submitted successfully!");
+      alert("Code submitted successfully!");
 
-    setTitle("");
-    setLanguage("");
-    setDescription("");
-    setCode("");
+      setTitle("");
+      setLanguage("");
+      setDescription("");
+      setCode("");
+    } catch (err) {
+      setError(err.message || "Failed to submit code. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <div className="page-container">
-      <h1>Submit Your Code</h1>
+    <div className="submit-page">
+      <div className="submit-header">
+        <span className="dashboard-label">SHARE YOUR KNOWLEDGE</span>
+        <h1>Submit Your Code 💻</h1>
+        <p>Share your code with developers and get valuable feedback.</p>
+      </div>
 
       <form className="page-form" onSubmit={handleSubmit}>
-        <label>Code Title</label>
-        <input
-          required
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Enter code title"
-        />
+        <div className="form-group">
+          <label>Code Title</label>
+          <input
+            type="text"
+            required
+            maxLength={100}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Enter a meaningful code title"
+          />
+        </div>
 
-        <label>Programming Language</label>
-        <select
-          required
-          value={language}
-          onChange={(e) => setLanguage(e.target.value)}
-        >
-          <option value="">Select Language</option>
-          <option>JavaScript</option>
-          <option>React</option>
-          <option>Python</option>
-          <option>Java</option>
-          <option>C++</option>
-          <option>HTML/CSS</option>
-        </select>
+        <div className="form-group">
+          <label>Programming Language</label>
+          <select
+            required
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+          >
+            <option value="">Select Language</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="React">React</option>
+            <option value="Python">Python</option>
+            <option value="Java">Java</option>
+            <option value="C++">C++</option>
+            <option value="HTML/CSS">HTML/CSS</option>
+          </select>
+        </div>
 
-        <label>Description</label>
-        <textarea
-          required
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Describe your code"
-        />
+        <div className="form-group">
+          <label>Description</label>
+          <textarea
+            required
+            maxLength={1000}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Explain what your code does..."
+            rows={4}
+          />
+        </div>
 
-        <label>Code Content</label>
-        <textarea
-          required
-          className="code-input"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="Write your code here"
-        />
+        <div className="form-group">
+          <label>Code Content</label>
+          <textarea
+            required
+            className="code-input"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="Paste or write your code here..."
+            rows={12}
+          />
+        </div>
 
-        <button type="submit">Submit Code</button>
+        {error && <p className="error">{error}</p>}
+
+        <button type="submit" disabled={loading}>
+          {loading ? "Submitting..." : "Submit Code →"}
+        </button>
       </form>
     </div>
   );

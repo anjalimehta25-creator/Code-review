@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -8,13 +7,24 @@ function Register({ onRegister }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
-    onRegister({ name, email, password });
-    alert("Registration successful! Please login.");
-    navigate("/login");
+    setError("");
+    setLoading(true);
+
+    try {
+      await onRegister({ name, email, password });
+      alert("Registration successful! Please login.");
+      navigate("/login");
+    } catch (err) {
+      setError(err.message || "Registration failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -51,9 +61,15 @@ function Register({ onRegister }) {
           placeholder="Create password"
         />
 
-        <button type="submit">Register</button>
+        {error && <p className="error">{error}</p>}
 
-        <p>Already have an account? <Link to="/login">Login</Link></p>
+        <button type="submit" disabled={loading}>
+          {loading ? "Registering..." : "Register"}
+        </button>
+
+        <p>
+          Already have an account? <Link to="/login">Login</Link>
+        </p>
       </form>
     </div>
   );
