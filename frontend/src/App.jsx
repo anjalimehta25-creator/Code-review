@@ -15,8 +15,7 @@ import MyReviews from "./pages/MyReviews";
 
 import "./App.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-
+const API_URL = import.meta.env.VITE_API_URL || "https://code-review-1-6vna.onrender.com";
 function Layout({ children, user, onLogout }) {
   if (!user) {
     return <Navigate to="/login" replace />;
